@@ -1,0 +1,21 @@
+# Maullas Pechka: зависимости Python
+# Установка:  python -m pip install -r requirements.txt
+
+# Умножение матриц (AVX/FMA) для нагрева процессора.
+# Без numpy программа работает, но CPU греется заметно слабее.
+numpy>=1.24
+
+# ------------------------------------------------------------------
+# Всё остальное входит в стандартную библиотеку Python.
+#
+# Что нужно кроме пакетов pip (ставится не через pip):
+#   * Windows 10 или 11, 64 бита
+#   * Python 3.9 или новее (проверено на 3.11), "Add Python to PATH"
+#     https://www.python.org/downloads/
+#   * Драйвер видеокарты с поддержкой OpenCL (обычный драйвер NVIDIA, AMD, Intel)
+#   * nvidia-smi (ставится вместе с драйвером NVIDIA) - датчики GPU
+#   * Современный браузер: Edge или Chrome (проверено в Edge)
+#
+# Необязательно:
+#   * LibreHardwareMonitor - чтобы видеть температуру CPU
+#     https://github.com/LibreHardwareMonitor/LibreHardwareMonitor

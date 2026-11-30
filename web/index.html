@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- Интерфейс Maullas Pechka. Всё помещается в одно окно, без прокрутки.
+     Данные раз в секунду заполняет js/app.js по ответу /api/status. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maullas Pechka</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mood="cold">
+<!-- Анимированный фон (js/background.js) -->
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<div id="app">
+  <!-- Шапка: название, звук, состояние -->
+  <header>
+    <h1>Maullas Pechka</h1>
+    <div class="head-right">
+      <button id="soundToggle" type="button">Звук: вкл</button>
+      <span id="status" role="status">Выключено</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Верхний ряд: видеокарта | тепловыделение | процессор -->
+    <section class="card" aria-label="Видеокарта">
+      <h2>Видеокарта</h2>
+      <p class="device" id="gpuName">Поиск…</p>
+      <p class="big"><b id="gpuTemp">–</b><span>°C</span></p>
+      <div class="bar"><i id="gpuBar"></i></div>
+      <dl class="stats">
+        <div><dt>Загрузка</dt><dd id="gpuLoad">–</dd></div>
+        <div><dt>Мощность</dt><dd id="gpuPower">–</dd></div>
+        <div><dt>Частота</dt><dd id="gpuClock">–</dd></div>
+        <div><dt>Вентилятор</dt><dd id="gpuFan">–</dd></div>
+        <div><dt>Память</dt><dd id="gpuMem">–</dd></div>
+        <div><dt>Вычисления</dt><dd id="gpuFlops">–</dd></div>
+      </dl>
+      <p class="note" id="gpuNote"></p>
+    </section>
+
+    <section class="card center" aria-label="Нагрев">
+      <h2>Тепловыделение</h2>
+      <p class="huge"><b id="watts">0</b><span>Вт</span></p>
+      <p class="note">Мощность GPU измеряется, CPU — оценка по загрузке</p>
+      <button id="ignite" class="ignite">Включить нагрев</button>
+      <dl class="triple">
+        <div><dt>Работает</dt><dd id="elapsed">–</dd></div>
+        <div><dt>До выключения</dt><dd id="remaining">–</dd></div>
+        <div><dt>Отдано</dt><dd id="energy">0.00 Вт·ч</dd></div>
+      </dl>
+    </section>
+
+    <section class="card" aria-label="Процессор">
+      <h2>Процессор</h2>
+      <p class="device" id="cpuName">–</p>
+      <p class="big"><b id="cpuMain">–</b><span id="cpuUnit">%</span></p>
+      <div class="bar"><i id="cpuBar"></i></div>
+      <div class="cores" id="cores" aria-label="Загрузка потоков"></div>
+      <dl class="stats">
+        <div><dt>Загрузка</dt><dd id="cpuLoad">–</dd></div>
+        <div><dt>Мощность (оценка)</dt><dd id="cpuPower">–</dd></div>
+        <div><dt>Вычисления</dt><dd id="cpuFlops">–</dd></div>
+        <div><dt>ОЗУ</dt><dd id="ram">–</dd></div>
+      </dl>
+      <p class="note" id="cpuNote"></p>
+    </section>
+
+    <!-- Нижний ряд: график температуры | настройки | график мощности -->
+    <section class="card chart">
+      <h2>Температура GPU <small>5 минут</small></h2>
+      <div class="plot"><canvas id="tempChart"></canvas></div>
+    </section>
+
+    <section class="card controls" aria-label="Настройки">
+      <!-- Готовые режимы: data-level задаёт мощность CPU и GPU в процентах -->
+      <div class="modes" id="modes">
+        <button data-level="30">Тихий</button>
+        <button data-level="60">Комфорт</button>
+        <button data-level="85">Сильный</button>
+        <button data-level="100">Максимум</button>
+      </div>
+      <div class="ctl">
+        <label class="switch"><input type="checkbox" id="cpu_on"><i></i>Нагрев CPU</label>
+        <input type="range" id="cpu_level" min="10" max="100" step="5" aria-label="Мощность CPU"><output for="cpu_level"></output>
+      </div>
+      <div class="ctl">
+        <label class="switch"><input type="checkbox" id="gpu_on"><i></i>Нагрев GPU</label>
+        <input type="range" id="gpu_level" min="10" max="100" step="5" aria-label="Мощность GPU"><output for="gpu_level"></output>
+      </div>
+      <!-- Границы min/max совпадают с SETTING_RANGES в pechka/config.py -->
+      <div class="ctl">
+        <label for="gpu_limit">Предел GPU</label>
+        <input type="range" id="gpu_limit" min="60" max="85"><output for="gpu_limit"></output>
+      </div>
+      <div class="ctl">
+        <label for="cpu_limit">Предел CPU</label>
+        <input type="range" id="cpu_limit" min="60" max="95"><output for="cpu_limit"></output>
+      </div>
+      <div class="ctl">
+        <label for="timer_min">Таймер</label>
+        <input type="range" id="timer_min" min="5" max="480" step="5"><output for="timer_min"></output>
+      </div>
+    </section>
+
+    <section class="card chart">
+      <h2>Общая мощность <small>5 минут</small></h2>
+      <div class="plot"><canvas id="wattChart"></canvas></div>
+    </section>
+  </main>
+</div>
+
+<!-- Сообщения сервера (например, аварийное выключение) -->
+<div id="banner" class="banner" role="alert" hidden></div>
+
+<!-- Показывается, когда сервер не отвечает -->
+<div id="offline" class="offline" hidden>
+  <div><h2>Сервер остановлен</h2><p>Чтобы запустить снова, откройте start.bat.</p></div>
+</div>
+
+<!-- Порядок важен: app.js использует Sound и Background -->
+<script src="js/sound.js"></script>
+<script src="js/background.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
