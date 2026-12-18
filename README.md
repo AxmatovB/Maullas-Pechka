@@ -67,8 +67,8 @@
 **Установка**
 
 ```bat
-git clone <адрес-этого-репозитория>
-cd <папка-проекта>
+git clone https://github.com/AxmatovB/Maullas-Pechka.git
+cd Maullas-Pechka
 python -m pip install -r requirements.txt
 ```
 
