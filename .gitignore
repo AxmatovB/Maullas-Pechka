@@ -1,0 +1,9 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Ishlash vaqtida yaratiladigan fayllar (pechka/config.py)
+pechka.log
+pechka.pid
